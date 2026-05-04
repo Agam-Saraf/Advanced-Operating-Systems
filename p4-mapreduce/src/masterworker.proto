@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package masterworker;
+
+service MasterWorker {
+  rpc AssignTask (TaskRequest) returns (TaskReply);
+}
+
+message ShardPiece {
+  string filename = 1;
+  int64 start_offset = 2;
+  int64 end_offset = 3;
+}
+
+message TaskRequest {
+  enum TaskType {
+    MAP = 0;
+    REDUCE = 1;
+  }
+  TaskType task_type = 1;
+  int32 task_id = 2;
+  string user_id = 3;
+  int32 n_output = 4;
+  string output_dir = 5;
+  repeated ShardPiece shard_pieces = 6;
+  repeated string intermediate_files = 7;
+}
+
+message TaskReply {
+  bool success = 1;
+  repeated string output_files = 2;
+}
